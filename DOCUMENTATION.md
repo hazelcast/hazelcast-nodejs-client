@@ -677,12 +677,25 @@ for the Java server side.
 | Long            | Long                                  |
 | Buffer          | byte[]                                |
 | Object          | com.hazelcast.core.HazelcastJsonValue |
+| Int8            |                                       |
+| Int16           | short                                 |
+| Int32           | int                                   |
+| Int64           | long                                  |
+| Float32         | float                                 |
+| Float64         | double                                |
 
-> A `number` is always serialized as a 64-bit float (`Double`). To store a number with a different numeric type,
-> wrap it with one of the typed number factories such as `int8`, `int16`, `int32`, `int64`, `float32` or `float64`.
-> An array whose elements are wrapped values is serialized as the corresponding primitive array (for example, an array
-> of `int16(...)` values becomes a Java `short[]`).
+A `number` is always serialized as a 64-bit float (`Double`). To store a number with a different numeric type,
+wrap it with one of the typed number factories such as `int8`, `int16`, `int32`, `int64`, `float32` or `float64`.
+Numeric types are deserialized as `number` (`Int8`, `Int16`, `Int32`, `Float32`, `Float64`), `Long` (`Int64`) or `BigInt` (`BigInt`).
+In order to guarantee that a value is serialized as the target type, make sure to use the corresponding number factory:
 
+```typescript
+// increment an int64 value
+const num = await map.get("my-number");
+await map.set("my-number", int64(num + 1))
+```
+An array whose elements are wrapped values is serialized as the corresponding primitive array (for example, an array
+of `int16(...)` values becomes a Java `short[]`).
 Arrays of the `boolean`, `number`, `BigInt`, `string`, and `Long` types can be serialized as `boolean[]`, `BigInteger[]`,
 `byte[]`, `short[]`, `int[]`, `float[]`, `double[]`, `string[]`, and `long[]` for the Java server side, respectively.
 
