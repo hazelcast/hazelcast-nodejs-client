@@ -17,6 +17,7 @@
 import {
     IAtomicLong,
     IAtomicReference,
+    ICPMap,
     ICountDownLatch,
     FencedLock,
     ISemaphore
@@ -80,6 +81,20 @@ export interface CPSubsystem {
      * @throws AssertionError if `name` is not a `string`
      */
     getAtomicReference<E>(name: string): Promise<IAtomicReference<E>>;
+
+    /**
+     * Returns the distributed CP Map instance with given name.
+     * The instance is created on CP Subsystem.
+     *
+     * If no group name is given within the `name` argument, then the
+     * ICPMap instance will be created on the DEFAULT CP group.
+     * If a group name is given, like `.getMap('myMap@group1')`,
+     * the given group will be initialized first, if not initialized
+     * already, and then the instance will be created on this group.
+     *
+     * @throws AssertionError if `name` is not a `string`
+     */
+    getMap<K, V>(name: string): Promise<ICPMap<K, V>>;
 
     /**
      * Returns the distributed CountDownLatch instance with given name.
@@ -158,6 +173,10 @@ export class CPSubsystemImpl implements CPSubsystem {
 
     getAtomicReference<E>(name: string): Promise<IAtomicReference<E>> {
         return this.cpProxyManager.getOrCreateProxy(name, CPProxyManager.ATOMIC_REF_SERVICE) as Promise<IAtomicReference<E>>;
+    }
+
+    getMap<K, V>(name: string): Promise<ICPMap<K, V>> {
+        return this.cpProxyManager.getOrCreateProxy(name, CPProxyManager.MAP_SERVICE) as Promise<ICPMap<K, V>>;
     }
 
     getCountDownLatch(name: string): Promise<ICountDownLatch> {
