@@ -295,6 +295,9 @@ exports.getRandomInt = function (lowerLim, upperLim) {
 };
 
 exports.randomString = function (length) {
+    if (!length) {
+        length = 16;
+    }
     const result = [];
     const characters = 'abcdefghijklmnopqrstuvwxyz';
     const charactersLength = characters.length;

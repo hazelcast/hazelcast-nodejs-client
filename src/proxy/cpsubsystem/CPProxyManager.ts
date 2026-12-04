@@ -22,6 +22,7 @@ import {
 } from '../../core';
 import {AtomicLongProxy} from './AtomicLongProxy';
 import {AtomicRefProxy} from './AtomicRefProxy';
+import {CPMapProxy} from './CPMapProxy';
 import {CountDownLatchProxy} from './CountDownLatchProxy';
 import {FencedLock} from '../FencedLock';
 import {FencedLockProxy} from './FencedLockProxy';
@@ -77,6 +78,7 @@ export class CPProxyManager {
     static readonly LATCH_SERVICE = 'hz:raft:countDownLatchService';
     static readonly LOCK_SERVICE = 'hz:raft:lockService';
     static readonly SEMAPHORE_SERVICE = 'hz:raft:semaphoreService';
+    static readonly MAP_SERVICE = 'hz:raft:mapService';
 
     private readonly lockProxies: Map<string, FencedLockProxy> = new Map();
 
@@ -119,6 +121,14 @@ export class CPProxyManager {
                 return this.createFencedLock(groupId, proxyName, objectName);
             } else if (serviceName === CPProxyManager.SEMAPHORE_SERVICE) {
                 return this.createSemaphore(groupId, proxyName, objectName);
+            } else if (serviceName === CPProxyManager.MAP_SERVICE) {
+                return new CPMapProxy(
+                    groupId,
+                    proxyName,
+                    objectName,
+                    this.invocationService,
+                    this.serializationService
+                );
             }
             throw new IllegalStateError('Unexpected service name: ' + serviceName);
         });
